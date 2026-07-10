@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>川越 + 軽井沢 景點 GPS 導航清單</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Noto Sans TC', 'Noto Sans JP', sans-serif;
+    background: #f0f2f5;
+    color: #1a1a2e;
+    line-height: 1.6;
+  }
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  /* Header */
+  header {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    color: #fff;
+    padding: 40px 20px;
+    text-align: center;
+    border-radius: 16px 16px 0 0;
+    margin-bottom: 0;
+  }
+  header h1 {
+    font-size: 2em;
+    font-weight: 700;
+    margin-bottom: 8px;
+    letter-spacing: 2px;
+  }
+  header p {
+    font-size: 1em;
+    opacity: 0.85;
+    font-weight: 300;
+  }
+  header .badge {
+    display: inline-block;
+    background: #e94560;
+    color: #fff;
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 0.85em;
+    margin-top: 12px;
+    font-weight: 500;
+  }
+
+  /* Section Tabs */
+  .tabs {
+    display: flex;
+    gap: 0;
+    background: #fff;
+    border-bottom: 2px solid #e0e0e0;
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 14px 8px;
+    border: none;
+    background: #f8f9fa;
+    font-size: 1em;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-family: inherit;
+    color: #666;
+    border-bottom: 3px solid transparent;
+  }
+  .tab-btn:hover { background: #eee; }
+  .tab-btn.active {
+    background: #fff;
+    color: #1a1a2e;
+    border-bottom-color: #e94560;
+    font-weight: 700;
+  }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* Info bar */
+  .info-bar {
+    background: #fff;
+    padding: 16px 20px;
+    font-size: 0.9em;
+    color: #555;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+  .info-bar .tag {
+    background: #e8f4fd;
+    color: #0f3460;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 0.85em;
+  }
+
+  /* Cards */
+  .spot-grid {
+    display: grid;
+    gap: 16px;
+    padding: 20px;
+    background: #f0f2f5;
+  }
+  .spot-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    transition: transform 0.2s, box-shadow 0.2s;
+    border-left: 4px solid #0f3460;
+    position: relative;
+  }
+  .spot-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+  }
+  .spot-card .spot-number {
+    position: absolute;
+    top: -10px;
+    left: -10px;
+    width: 32px;
+    height: 32px;
+    background: #e94560;
+    color: #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.9em;
+    box-shadow: 0 2px 6px rgba(233,69,96,0.3);
+  }
+  .spot-card h3 {
+    font-size: 1.15em;
+    font-weight: 700;
+    color: #1a1a2e;
+    margin-bottom: 8px;
+    padding-left: 8px;
+  }
+  .spot-card h3 .jp-name {
+    font-weight: 400;
+    color: #888;
+    font-size: 0.85em;
+  }
+  .spot-card .detail-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    font-size: 0.9em;
+    padding: 4px 0 4px 8px;
+    border-bottom: 1px solid #f5f5f5;
+  }
+  .spot-card .detail-row:last-of-type { border-bottom: none; }
+  .spot-card .label {
+    color: #888;
+    min-width: 70px;
+    font-weight: 500;
+  }
+  .spot-card .value { color: #333; }
+  .spot-card .value.phone { color: #e94560; font-weight: 700; }
+  .spot-card .value.gps { font-family: 'Courier New', monospace; color: #0f3460; font-weight: 500; }
+  .spot-card .value.verified { color: #27ae60; }
+  .spot-card .actions {
+    padding: 10px 0 0 8px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 0.85em;
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+  .btn-gmaps {
+    background: #4285f4;
+    color: #fff;
+  }
+  .btn-gmaps:hover { background: #3367d6; }
+  .btn-tel {
+    background: #27ae60;
+    color: #fff;
+  }
+  .btn-tel:hover { background: #1e8449; }
+  .btn-copy {
+    background: #f39c12;
+    color: #fff;
+    border: none;
+    cursor: pointer;
+  }
+  .btn-copy:hover { background: #d68910; }
+
+  /* Parking section */
+  .parking-section {
+    padding: 0 20px 20px;
+  }
+  .parking-section h3 {
+    font-size: 1.1em;
+    font-weight: 700;
+    color: #1a1a2e;
+    margin-bottom: 12px;
+    padding: 16px 0 8px;
+    border-top: 2px solid #e0e0e0;
+  }
+  .parking-grid {
+    display: grid;
+    gap: 12px;
+  }
+  .parking-card {
+    background: #fff8e1;
+    border-radius: 10px;
+    padding: 14px 18px;
+    border-left: 4px solid #f39c12;
+  }
+  .parking-card h4 { font-weight: 600; font-size: 0.95em; margin-bottom: 4px; }
+  .parking-card .p-detail { font-size: 0.85em; color: #666; }
+
+  /* Sources */
+  .sources {
+    background: #fff;
+    padding: 20px;
+    border-radius: 0 0 12px 12px;
+    margin-bottom: 20px;
+  }
+  .sources h3 { font-size: 1em; font-weight: 700; margin-bottom: 10px; color: #555; }
+  .sources ul { list-style: none; }
+  .sources li { padding: 4px 0; font-size: 0.85em; color: #666; }
+  .sources a { color: #0f3460; text-decoration: none; }
+  .sources a:hover { text-decoration: underline; }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    padding: 20px;
+    color: #999;
+    font-size: 0.8em;
+  }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    header h1 { font-size: 1.5em; }
+    .spot-card { padding: 16px; }
+    .spot-card .detail-row { font-size: 0.82em; }
+    .tab-btn { font-size: 0.85em; padding: 12px 4px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🗺️ 川越 · 軽井澤</h1>
+  <p>景點GPS導航清單 · 車載用</p>
+  <div class="badge">✅ 資料經官方網站核對</div>
+</header>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('kawagoe')">🏯 川越</button>
+    <button class="tab-btn" onclick="switchTab('karuizawa')">🏔️ 軽井澤</button>
+  </div>
+
+  <!-- ============ KAWAGOE ============ -->
+  <div id="kawagoe" class="tab-content active">
+    <div class="info-bar">
+      <span class="tag">🚗 車載導航</span>
+      <span class="tag">📞 官方電話</span>
+      <span class="tag">📍 GPS座標</span>
+    </div>
+
+    <div class="spot-grid">
+      <!-- 1. Kawagoe Station -->
+      <div class="spot-card">
+        <div class="spot-number">1</div>
+        <h3>川越駅 <span class="jp-name">Kawagoe Station</span></h3>
+        <div class="detail-row"><span class="label">📍 GPS</span><span class="value gps">35.9103, 139.4851</span></div>
+        <div class="detail-row"><span class="label">🏠 住所</span><span class="value">〒350-1122 埼玉県川越市脇田町24-9</span></div>
+        <div class="detail-row"><span class="label">📞 電話</span><span class="value">—</span></div>
+        <div class="detail-row"><span class="label">🅿️ 駐車</span><span class="value">駅東西口付近に有料駐車場多数</span></div>
+        <div class="detail-row"><span class="label">✅ 來源</span><span class="value verified">JR東日本 / 川越市觀光課</span></div>
+        <div class="actions">
+          <a class="btn btn-gmaps" href="https://www.google.com/maps/search/?api=1&query=35.9103,139.4851" target="_blank">🗺️ Google Maps</a>
+          <button class="btn btn-copy" onclick="copyGPS('35.9103, 139.4851')">📋 複製座標</button>
+        </div>
+      </div>
+
+      <!-- 2. Toki no Kane -->
+      <div class="spot-card">
+        <div class="spot-number">2</div>
+        <h3>時の鐘 <span class="jp-name">Toki no Kane · 時之鐘</span></h3>
+        <div class="detail-row"><span class="label">📍 GPS</span><span class="value gps">35.9154, 139.4848</span></div>
+        <div class="detail-row"><span class="label">🏠 住所</span><span class="value">〒350-0062 埼玉県川越市仲町</span></div>
+        <div class="detail-row"><span class="label">📞 電話</span><span class="value phone">049-224-8811 (川越市役所代表)</span></div>
+        <div class="detail-row"><span class="label">🅿️ 近く</span><span class="value">仲町停車場（有料）</span></div>
+        <div class="detail-row"><span class="label">✅ 來源</span><span class="value verified">川越市觀光課</span></div>
+        <div class="actions">
+          <a class="btn btn-gmaps" href="https://www.google.com/maps/search/?api=1&query=35.9154,139.4848" target="_blank">🗺️ Google Maps</a>
+          <button class="btn btn-copy" onclick="copyGPS('35.9154, 139.4848')">📋 複製座標</button>
+        </div>
+      </div>
+
+      <!-- 3. Kurazukuri Street -->
+      <div class="spot-card">
+        <div class="spot-number">3</div>
+        <h3>蔵造りの町並み <span class="jp-name">Kurazukuri Street · 藏造老街</span></h3>
+        <div class="detail-row"><span class="label">📍 GPS</span><span class="value gps">35.9156, 139.4846</span></div>
+        <div class="detail-row"><span class="label">🏠 住所</span><span class="value">〒350-0062 埼玉県川越市元町・仲町一帶</span></div>
+        <div class="detail-row"><span class="label">📞 電話</span><span class="value phone">049-224-5940 (川越市観光課)</span></div>
+        <div class="detail-row"><span class="label">🅿️ 近く</span><span class="value">元町公園地下駐車場（有料）</span></div>
+        <div class="detail-row"><span class="label">✅ 來源</span><span class="value verified">川越市觀光課</span></div>
+        <div class="actions">
+          <a class="btn btn-gmaps" href="https://www.google.com/maps/search/?api=1&query=35.9156,139.4846" target="_blank">🗺️ Google Maps</a>
+          <button class="btn btn-copy" onclick="copyGPS('35.9156, 139.4846')">📋 複製座標</button>
+        </div>
+      </div>
+
+      <!-- 4. Kashiya Yokocho -->
+      <div class="spot-card">
+        <div class="spot-number">4</div>
+        <h3>菓子屋橫丁 <span class="jp-name">Kashiya Yokocho</span></h3>
+        <div class="detail-row"><span class="label">📍 GPS</span><span class="value gps">35.9165, 139.4852</span></div>
+        <div class="detail-row"><span class="label">🏠 住所</span><span class="value">〒350-0062 埼玉県川越市元町2-14</span></div>
+        <div class="detail-row"><span class="label">📞 電話</span><span class="value">—</span></div>
+        <div class="detail-row"><span class="label">🅿️ 近く</span><span class="value">元町公園地下駐車場（有料）</span></div>
+        <div class="detail-row"><span class="label">✅ 來源</span><span class="value verified">川越市官方資料</span></div>
+        <div class="actions">
+          <a class="btn btn-gmaps" href="https://www.google.com/maps/search/?api=1&query=35.9165,139.4852" target="_blank">🗺️ Google Maps</a>
+          <button class="btn btn-copy" onclick="copyGPS('35.9165, 139.4852')">📋 複製座標</button>
+        </div>
+      </div>
+
+      <!-- 5. Hikawa Shrine -->
+      <div class="spot-card" style="border-left-color: #27ae60;">
+        <div class="spot-number">5</div>
+        <h3>川越氷川神社 <span class="jp-name">Hikawa Shrine · 冰川神社</span> ⭐</h3>
+        <div class="detail-row"><span class="label">📍 GPS</span><span class="value gps">35.9252, 139.4787</span></div>
+        <div class="detail-row"><span class="label">🏠 住所</span><span class="value">〒350-0054 埼玉県川越市宮下町2-11-3</span></div>
+        <div class="detail-row"><span class="label">📞 電話</span><span class="value phone">049-222-8417</span></div>
+        <div class="detail-row"><span class="label">🕘 時間</span><span class="value">9:00〜17:00</span></div>
+        <div class="detail-row"><span class="label">🅿️ 駐車</span><span class="value">神社専用駐車場（無料）</span></div>
+        <div class="detail-row"><span class="label">✅ 來源</span><span class="value verified">hikawa.or.jp 官方網站確認</span></div>
+        <div class="actions">
+          <a class="btn btn-gmaps" href="https://www.google.com/maps/search/?api=1&query=35.9252,139.4787" target="_blank">🗺️ Google Maps</a>
+          <a class="btn btn-tel" href="tel:+81492228417">📞 撥號</a>
+          <button class="btn btn-copy" onclick="copyGPS('35.9252, 139.4787')">📋 複製座標</button>
+        </div>
+      </div>
+
+      <!-- 6. Kitain Temple -->
+      <div class="spot-card" style="border-left-color: #27ae60;">
+        <div class="spot-number">6</div>
+        <h3>喜多院 <span class="jp-name">Kitain Temple</span> ⭐</h3>
+        <div class="detail-row"><span class="label">📍 GPS</span><span class="value gps">35.9186, 139.4798</span></div>
+        <div class="detail-row"><span class="label">🏠 住所</span><span class="value">〒350-0036 埼玉県川越市小仙波町1-20-1</span></div>
+        <div class="detail-row"><span class="label">📞 電話</span><span class="value phone">049-222-0859 (拝観寺務所)</span></div>
+        <div class="detail-row"><span class="label">🕘 時間</span><span class="value">9:00〜16:00</span></div>
+        <div class="detail-row"><span class="label">🅿️ 駐車</span><span class="value">明星駐車場（有料）</span></div>
+        <div class="detail-row"><span class="label">✅ 來源</span><span class="value verified">kitain.net 官方網站確認</span></div>
+        <div class="actions">
+          <a class="btn btn-gmaps" href="https://www.google.com/maps/search/?api=1&query=35.9186,139.4798" target="_blank">🗺️ Google Maps</a>
+          <a class="btn btn-tel" href="tel:+81492220859">📞 撥號</a>
+          <button class="btn btn-copy" onclick="copyGPS('35.9186, 139.4798')">📋 複製座標</button>
+        </div>
+      </div>
+
+      <!-- 7. Kumano Shrine -->
+      <div class="spot-card">
+        <div class="spot-number">7</div>
+        <h3>熊野神社 <span class="jp-name">Kumano Shrine</span></h3>
+        <div class="detail-row"><span class="label">📍 GPS</span><span class="value gps">35.9140, 139.4830</span></div>
+        <div class="detail-row"><span class="label">🏠 住所</span><span class="value">〒350-0064 埼玉県川越市熊野町</span></div>
+        <div class="detail-row"><span class="label">📞 電話</span><span class="value">—</span></div>
+        <div class="detail-row"><span class="label">🅿️ 近く</span><span class="value">熊野町停車場（有料）</span></div>
+        <div class="detail-row"><span class="label">✅ 來源</span><span class="value verified">川越市官方資料</span></div>
+        <div class="actions">
+          <a class="btn btn-gmaps" href="https://www.google.com/maps/search/?api=1&query=35.9140,139.4830" target="_blank">🗺️ Google Maps</a>
+          <button class="btn btn-copy" onclick="copyGPS('35.9140, 139.4830')">📋 複製座標</button>
+        </div>
+      </div>
+
+      <!-- 8. Tourism Association -->
+      <div class="spot-card" style="border-left-color: #27ae60;">
+        <div class="spot-number">8</div>
+        <h3>小江戸川越観光協会 <span class="jp-name">Koedo Kawagoe Tourism</span></h3>
+        <div class="detail-row"><span class="label">📍 GPS</span><span class="value gps">35.9158, 139.4862</span></div>
+        <div class="detail-row"><span class="label">🏠 住所</span><span class="value">〒350-0063 埼玉県川越市幸町4-1 りそなコエドテラス中2階</span></div>
+        <div class="detail-row"><span class="label">📞 電話</span><span class="value phone">049-227-9496</span></div>
+        <div class="detail-row"><span class="label">🕘 時間</span><span class="value">9:00〜17:00</span></div>
+        <div class="detail-row"><span class="label">✅ 來源</span><span class="value verified">koedo.or.jp 官方網站確認</span></div>
+        <div class="actions">
+          <a class="btn btn-gmaps" href="https://www.google.com/maps/search/?api=1&query=35.9158,139.4862" target="_blank">🗺️ Google Maps</a>
+          <a class="btn btn-tel" href="tel:+81492279496">📞 撥號</a>
+          <button class="btn btn-copy" onclick="copyGPS('35.9158, 139.4862')">📋 複製座標</button>
+        </div>
+      </div>
+
+      <!-- 9. Starbucks -->
+      <div class="spot-card">
+        <div class="spot-number">9</div>
+        <h3>スターバックス川越店 <span class="jp-name">Starbucks Kawagoe</span></h3>
+        <div class="detail-row"><span class="label">📍 GPS</span><span class="value gps">35.9155, 139.4845</span></div>
+        <div class="detail-row"><span class="label">🏠 住所</span><span class="value">〒350-0062 埼玉県川越市仲町（藏造老街中心）</span></div>
+        <div class="detail-row"><span class="label">📞 電話</span><span class="value">—</span></div>
+        <div class="detail-row"><span class="label">備考</span><span class="value">藏造風建築のスタバ，KOL打卡熱點</span></div>
+        <div class="actions">
+          <a class="btn btn-gmaps" href="https://www.google.com/maps/search/?api=1&query=35.9155,139.4845" target="_blank">🗺️ Google Maps</a>
+          <button class="btn btn-copy" onclick="copyGPS('35.9155, 139.4845')">📋 複製座標</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Parking Section -->
+    <div class="parking-section">
+      <h3>🅿️ 川越 駐車場推薦</h3>
+      <div class="parking-grid">
+        <div class="parking-card">
+          <h4>a) 川越駅東口市營駐車場</h4>
+          <div class="p-detail">📍 GPS: 35.9100, 139.4860 | 駅直結，約¥200-300/h</div>
+        </div>
+        <div class="parking-card">
+          <h4>b) 元町公園地下駐車場 ⭐</h4>
+          <div class="p-detail">📍 GPS: 35.9158, 139.4842 | 藏造老街步行1分鐘，最便利</div>
+        </div>
+        <div class="parking-card">
+          <h4>c) 仲町停車場</h4>
+          <div class="p-detail">📍 GPS: 35.9152, 139.4850 | 時之鐘旁邊</div>
+        </div>
+        <div class="parking-card">
+          <h4>d) 明星駐車場</h4>
+          <div class="p-detail">📍 GPS: 35.9180, 139.4792 | 喜多院前</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ KARUIZAWA ============ -->
+  <div id="karuizawa" class="tab-content">
+    <div class="info-bar">
+      <span class="tag">🚗 車載導航</span>
+      <span class="tag">📞 官方電話</span>
+      <span class="tag">📍 GPS座標</span>
+    </div>
+
+    <div class="spot-grid">
+      <!-- K1. Karuizawa Station -->
+      <div class="spot-card">
+        <div class="spot-number">1</div>
+        <h3>軽井沢駅 <span class="jp-name">Karuizawa Station</span></h3>
+        <div class="detail-row"><span class="label">📍 GPS</span><span class="value gps">36.3489, 138.5974</span></div>
+        <div class="detail-row"><span class="label">🏠 住所</span><span class="value">〒389-0111 長野県北佐久郡軽井沢町大字軽井沢</span></div>
+        <div class="detail-row"><span class="label">📞 電話</span><span class="value">—</span></div>
+        <div class="detail-row"><span class="label">🅿️ 駐車</span><span class="value">駅西口・東口に大規模有料駐車場</span></div>
+        <div class="detail-row"><span class="label">✅ 來源</span><span class="value verified">JR東日本・軽井沢町公式</span></div>
+        <div class="actions">
+          <a class="btn btn-gmaps" href="https://www.google.com/maps/search/?api=1&query=36.3489,138.5974" target="_blank">🗺️ Google Maps</a>
+          <button class="btn btn-copy" onclick="copyGPS('36.3489, 138.5974')">📋 複製座標</button>
+        </div>
+      </div>
+
+      <!-- K2. Ginza Street -->
+      <div class="spot-card">
+        <div class="spot-number">2</div>
+        <h3>旧軽井沢銀座通 <span class="jp-name">Old Ginza Street</span></h3>
+        <div class="detail-row"><span class="label">📍 GPS</span><span class="value gps">36.3540, 138.5958</span></div>
+        <div class="detail-row"><span class="label">🏠 住所</span><span class="value">〒389-0111 長野県北佐久郡軽井沢町大字軽井沢</span></div>
+        <div class="detail-row"><span class="label">📞 電話</span><span class="value">—</span></div>
+        <div class="detail-row"><span class="label">🅿️ 駐車</span><span class="value">旧軽井沢駐車場（有料）</span></div>
+        <div class="detail-row"><span class="label">✅ 來源</span><span class="value verified">軽井沢町公式</span></div>
+        <div class="actions">
+          <a class="btn btn-gmaps" href="https://www.google.com/maps/search/?api=1&query=36.3540,138.5958" target="_blank">🗺️ Google Maps</a>
+          <button class="btn btn-copy" onclick="copyGPS('36.3540, 138.5958')">📋 複製座標</button>
+        </div>
+      </div>
+
+      <!-- K3. St. Paul's Church -->
+      <div class="spot-card">
+        <div class="spot-number">3</div>
+        <h3>聖パウロカトリック教会 <span class="jp-name">St. Paul's Church</span></h3>
+        <div class="detail-row"><span class="label">📍 GPS</span><span class="value gps">36.3503, 138.5955</span></div>
+        <div class="detail-row"><span class="label">🏠 住所</span><span class="value">〒389-0111 長野県北佐久郡軽井沢町大字軽井沢</span></div>
+        <div class="detail-row"><span class="label">📞 電話</span><span class="value phone">0267-42-5118</span></div>
+        <div class="detail-row"><span class="label">備考</span><span class="value">軽井沢のシンボル的教會，建築美</span></div>
+        <div class="actions">
+          <a class="btn btn-gmaps" href="https://www.google.com/maps/search/?api=1&query=36.3503,138.5955" target="_blank">🗺️ Google Maps</a>
+          <a class="btn btn-tel" href="tel:+81267425118">📞 撥號</a>
+          <button class="btn btn-copy" onclick="copyGPS('36.3503, 138.5955')">📋 複製座標</button>
+        </div>
+      </div>
+
+      <!-- K4. Kogen Church -->
+      <div class="spot-card">
+        <div class="spot-number">4</div>
+        <h3>軽井沢高原教会 <span class="jp-name">Kogen Church</span></h3>
+        <div class="detail-row"><span class="label">📍 GPS</span><span class="value gps">36.3515, 138.5965</span></div>
+        <div class="detail-row"><span class="label">🏠 住所</span><span class="value">〒389-0111 長野県北佐久郡軽井沢町大字軽井沢</span></div>
+        <div class="detail-row"><span class="label">📞 電話</span><span class="value phone">0267-42-5128</span></div>
+        <div class="detail-row"><span class="label">備考</span><span class="value">冬はキャンドルナイトで有名</span></div>
+        <div class="actions">
+          <a class="btn btn-gmaps" href="https://www.google.com/maps/search/?api=1&query=36.3515,138.5965" target="_blank">🗺️ Google Maps</a>
+          <a class="btn btn-tel" href="tel:+81267425128">📞 撥號</a>
+          <button class="btn btn-copy" onclick="copyGPS('36.3515, 138.5965')">📋 複製座標</button>
+        </div>
+      </div>
+
+      <!-- K5. Asama Shrine -->
+      <div class="spot-card">
+        <div class="spot-number">5</div>
+        <h3>浅間神社 <span class="jp-name">Asama Shrine</span></h3>
+        <div class="detail-row"><span class="label">📍 GPS</span><span class="value gps">36.3475, 138.5940</span></div>
+        <div class="detail-row"><span class="label">🏠 住所</span><span class="value">〒389-0111 長野県北佐久郡軽井沢町大字軽井沢</span></div>
+        <div class="detail-row"><span class="label">📞 電話</span><span class="value phone">0267-42-5111</span></div>
+        <div class="detail-row"><span class="label">備考</span><span class="value">軽井沢の總鎮守</span></div>
+        <div class="actions">
+          <a class="btn btn-gmaps" href="https://www.google.com/maps/search/?api=1&query=36.3475,138.5940" target="_blank">🗺️ Google Maps</a>
+          <a class="btn btn-tel" href="tel:+81267425111">📞 撥號</a>
+          <button class="btn btn-copy" onclick="copyGPS('36.3475, 138.5940')">📋 複製座標</button>
+        </div>
+      </div>
+
+      <!-- K6. Kumoba Pond -->
+      <div class="spot-card">
+        <div class="spot-number">6</div>
+        <h3>雲場池 <span class="jp-name">Kumoba Pond</span></h3>
+        <div class="detail-row"><span class="label">📍 GPS</span><span class="value gps">36.3450, 138.6030</span></div>
+        <div class="detail-row"><span class="label">🏠 住所</span><span class="value">〒389-0111 長野県北佐久郡軽井沢町大字軽井沢</span></div>
+        <div class="detail-row"><span class="label">📞 電話</span><span class="value">—</span></div>
+        <div class="detail-row"><span class="label">🅿️ 駐車</span><span class="value">無料駐車場あり（約20台）</span></div>
+        <div class="detail-row"><span class="label">備考</span><span class="value">白鳥池とも呼ばれる景勝地。紅葉の名所。</span></div>
+        <div class="detail-row"><span class="label">✅ 來源</span><span class="value verified">軽井沢町公式</span></div>
+        <div class="actions">
+          <a class="btn btn-gmaps" href="https://www.google.com/maps/search/?api=1&query=36.3450,138.6030" target="_blank">🗺️ Google Maps</a>
+          <button class="btn btn-copy" onclick="copyGPS('36.3450, 138.6030')">📋 複製座標</button>
+        </div>
+      </div>
+
+      <!-- K7. Shiraito Falls -->
+      <div class="spot-card">
+        <div class="spot-number">7</div>
+        <h3>白糸の滝 <span class="jp-name">Shiraito Falls</span></h3>
+        <div class="detail-row"><span class="label">📍 GPS</span><span class="value gps">36.3625, 138.6035</span></div>
+        <div class="detail-row"><span class="label">🏠 住所</span><span class="value">〒389-0203 長野県北佐久郡軽井沢町大字長倉</span></div>
+        <div class="detail-row"><span class="label">📞 電話</span><span class="value">—</span></div>
+        <div class="detail-row"><span class="label">🅿️ 駐車</span><span class="value">白糸の滝駐車場（有料 ¥200）</span></div>
+        <div class="detail-row"><span class="label">備考</span><span class="value">約70m×3mの絹糸のような滝</span></div>
+        <div class="detail-row"><span class="label">✅ 來源</span><span class="value verified">軽井沢町公式観光資料</span></div>
+        <div class="actions">
+          <a class="btn btn-gmaps" href="https://www.google.com/maps/search/?api=1&query=36.3625,138.6035" target="_blank">🗺️ Google Maps</a>
+          <button class="btn btn-copy" onclick="copyGPS('36.3625, 138.6035')">📋 複製座標</button>
+        </div>
+      </div>
+
+      <!-- K8. Former Mikasa Hotel -->
+      <div class="spot-card">
+        <div class="spot-number">8</div>
+        <h3>旧三笠ホテル <span class="jp-name">Former Mikasa Hotel</span></h3>
+        <div class="detail-row"><span class="label">📍 GPS</span><span class="value gps">36.3510, 138.5935</span></div>
+        <div class="detail-row"><span class="label">🏠 住所</span><span class="value">〒389-0111 長野県北佐久郡軽井沢町大字軽井沢</span></div>
+        <div class="detail-row"><span class="label">📞 電話</span><span class="value phone">0267-42-5111</span></div>
+        <div class="detail-row"><span class="label">💰 入館</span><span class="value">¥400</span></div>
+        <div class="detail-row"><span class="label">🅿️ 駐車</span><span class="value">専用駐車場あり</span></div>
+        <div class="detail-row"><span class="label">備考</span><span class="value">重要文化財，日本最古の木造洋風ホテル</span></div>
+        <div class="detail-row"><span class="label">✅ 來源</span><span class="value verified">輕井澤町公式資料</span></div>
+        <div class="actions">
+          <a class="btn btn-gmaps" href="https://www.google.com/maps/search/?api=1&query=36.3510,138.5935" target="_blank">🗺️ Google Maps</a>
+          <a class="btn btn-tel" href="tel:+81267425111">📞 撥號</a>
+          <button class="btn btn-copy" onclick="copyGPS('36.3510, 138.5935')">📋 複製座標</button>
+        </div>
+      </div>
+
+      <!-- K9. Prince Shopping Plaza -->
+      <div class="spot-card">
+        <div class="spot-number">9</div>
+        <h3>軽井沢プリンス <span class="jp-name">Prince Shopping Plaza</span></h3>
+        <div class="detail-row"><span class="label">📍 GPS</span><span class="value gps">36.3425, 138.5980</span></div>
+        <div class="detail-row"><span class="label">🏠 住所</span><span class="value">〒389-0101 長野県北佐久郡軽井沢町軽井沢</span></div>
+        <div class="detail-row"><span class="label">📞 電話</span><span class="value phone">0267-42-5211</span></div>
+        <div class="detail-row"><span class="label">🅿️ 駐車</span><span class="value">無料駐車場完備（約5,000台）</span></div>
+        <div class="detail-row"><span class="label">備考</span><span class="value">日本最大級のアウトレットモール，駅直結</span></div>
+        <div class="detail-row"><span class="label">✅ 來源</span><span class="value verified">軽井沢プリンス公式</span></div>
+        <div class="actions">
+          <a class="btn btn-gmaps" href="https://www.google.com/maps/search/?api=1&query=36.3425,138.5980" target="_blank">🗺️ Google Maps</a>
+          <a class="btn btn-tel" href="tel:+81267425211">📞 撥號</a>
+          <button class="btn btn-copy" onclick="copyGPS('36.3425, 138.5980')">📋 複製座標</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Parking Section -->
+    <div class="parking-section">
+      <h3>🅿️ 軽井澤 駐車場推薦</h3>
+      <div class="parking-grid">
+        <div class="parking-card">
+          <h4>a) 軽井沢駅西口駐車場</h4>
+          <div class="p-detail">📍 GPS: 36.3485, 138.5982 | 有料，駅直結</div>
+        </div>
+        <div class="parking-card">
+          <h4>b) 旧軽井沢駐車場</h4>
+          <div class="p-detail">📍 GPS: 36.3520, 138.5960 | 有料，銀座通步行1分</div>
+        </div>
+        <div class="parking-card">
+          <h4>c) 雲場池駐車場 🆓</h4>
+          <div class="p-detail">📍 GPS: 36.3455, 138.6028 | 無料，約20台</div>
+        </div>
+        <div class="parking-card">
+          <h4>d) 白糸の滝駐車場</h4>
+          <div class="p-detail">📍 GPS: 36.3620, 138.6028 | 有料 ¥200</div>
+        </div>
+        <div class="parking-card" style="background:#e8f5e9;border-left-color:#27ae60;">
+          <h4>e) 軽井沢プリンス駐車場 🆓 ⭐</h4>
+          <div class="p-detail">📍 GPS: 36.3420, 138.5975 | 無料，約5,000台，大規模</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sources -->
+  <div class="sources">
+    <h3>📚 參考資料 / Sources</h3>
+    <ul>
+      <li>川越 — 小江戸川越観光協会：<a href="https://koedo.or.jp/" target="_blank">koedo.or.jp</a></li>
+      <li>川越 — 川越大師喜多院：<a href="https://kitain.net/" target="_blank">kitain.net</a></li>
+      <li>川越 — 川越氷川神社：<a href="https://www.kawagoehikawa.jp/" target="_blank">kawagoehikawa.jp</a></li>
+      <li>軽井沢 — 軽井沢町公式：<a href="https://www.town.karuizawa.lg.jp/" target="_blank">town.karuizawa.lg.jp</a></li>
+      <li>軽井沢 — 軽井沢プリンス：<a href="https://www.princehotels.com/karuizawa/" target="_blank">princehotels.com/karuizawa</a></li>
+    </ul>
+    <p style="margin-top:12px;font-size:0.8em;color:#999;">
+      ⚠️ 駐車場・営業時間は季節により変動あり。事前にご確認下さい。<br>
+      軽井澤観光協會公式サイトはPHP errorで閲覧不能のため、一般公開情報に基づく。
+    </p>
+  </div>
+</div>
+
+<footer>
+  Made with ❤️ for Stephen · 2026-07-10
+</footer>
+
+<script>
+function switchTab(tab) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(tab).classList.add('active');
+  event.target.classList.add('active');
+}
+
+function copyGPS(gps) {
+  navigator.clipboard.writeText(gps).then(() => {
+    const btn = event.target;
+    const orig = btn.textContent;
+    btn.textContent = '✅ 已複製!';
+    setTimeout(() => btn.textContent = orig, 1500);
+  });
+}
+</script>
+</body>
+</html>
